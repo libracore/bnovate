@@ -1,0 +1,120 @@
+{
+ "creation": "2026-11-17 15:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "quotation",
+  "proposal_title",
+  "title",
+  "transaction_date",
+  "currency",
+  "grand_total",
+  "proposal_section",
+  "proposal_intro",
+  "proposal_benefits",
+  "show_cost_simulation",
+  "calculate_cost_simulation",
+  "cost_simulation"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Quotation",
+   "options": "Quotation",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "description": "Name of this proposal in the dossier, without \"Proposal 1:\".",
+   "fetch_from": "quotation.title",
+   "fetch_if_empty": 1,
+   "fieldname": "proposal_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Proposal Title"
+  },
+  {
+   "fetch_from": "quotation.title",
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fetch_from": "quotation.transaction_date",
+   "fieldname": "transaction_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "quotation.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fetch_from": "quotation.grand_total",
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Grand Total",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "proposal_section",
+   "fieldtype": "Section Break",
+   "label": "Proposal Description"
+  },
+  {
+   "description": "One paragraph on the products of this proposal.",
+   "fieldname": "proposal_intro",
+   "fieldtype": "Text",
+   "label": "Products"
+  },
+  {
+   "description": "One paragraph on what the customer gains with this proposal.",
+   "fieldname": "proposal_benefits",
+   "fieldtype": "Text",
+   "label": "Benefits"
+  },
+  {
+   "default": "1",
+   "description": "When unchecked, Describe Proposals does not write the cost table of this proposal.",
+   "fieldname": "show_cost_simulation",
+   "fieldtype": "Check",
+   "label": "Show Cost Simulation"
+  },
+  {
+   "description": "Sums the lines of the quotation by section and expense category, and has the AI write the table.",
+   "fieldname": "calculate_cost_simulation",
+   "fieldtype": "Button",
+   "label": "Calculate"
+  },
+  {
+   "fieldname": "cost_simulation",
+   "fieldtype": "Text Editor",
+   "label": "Cost Simulation"
+  }
+ ],
+ "istable": 1,
+ "modified": "2026-12-08 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "bNovate",
+ "name": "Sales Dossier Proposal",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

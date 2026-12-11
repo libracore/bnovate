@@ -194,6 +194,8 @@ app_include_css = [
 app_include_js = [  # Note to self: in case of changes, may need to run bench build --app bnovate
     "/assets/bnovate/js/bnovate_common.js",
     "/assets/bnovate/js/iot.js",
+    "/assets/bnovate/js/ai.js",
+    "/assets/bnovate/js/crt_theme.js",
     "/assets/js/bnovate_libs.min.js",
     "/assets/bnovate/js/lib/jsconfetti/js-confetti.browser.js",
     # "/assets/js/bnovate.js",   # Empty probably because it wasn't coded as a module.
@@ -519,6 +521,7 @@ override_whitelisted_methods = {
 override_doctype_dashboards = {
     "Serial No": "bnovate.bnovate.utils.dashboards.get_serial_no_dashboard_data",
     "Sales Order": "bnovate.bnovate.utils.dashboards.get_sales_order_dashboard_data",
+    "Quotation": "bnovate.bnovate.utils.dashboards.get_quotation_dashboard_data",
 }
 
 # Jinja
@@ -530,5 +533,7 @@ jenv = {
         "find_serial_nos:bnovate.bnovate.doctype.storage_location.storage_location.find_serial_nos",
         "is_enclosure:bnovate.bnovate.utils.enclosures.is_enclosure",
         "get_print:bnovate.bnovate.utils.get_print_html",
+        "optional_amount:bnovate.bnovate.utils.quotations.get_optional_amount",
+        "section_tag:bnovate.bnovate.utils.quotations.get_section_tag",
     ],
 }

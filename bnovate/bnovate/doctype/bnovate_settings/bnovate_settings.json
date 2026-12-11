@@ -12,6 +12,8 @@
   "so_template",
   "dn_template",
   "sinv_template",
+  "payment_reminder_template",
+  "sales_dossier_template",
   "production_settings",
   "qc_workstation",
   "api_credentials_section",
@@ -19,7 +21,6 @@
   "combase_api_key",
   "rms_api_token",
   "rms_company_id",
-  "deepl_api_key",
   "shipping_section",
   "use_live_api",
   "shipping_contact",
@@ -37,7 +38,23 @@
   "default_customs_tariff_number",
   "default_country_of_origin",
   "portal_section",
-  "portal_home_page"
+  "portal_home_page",
+  "ai_section",
+  "gemini_api_key",
+  "column_break_ai",
+  "gemini_model",
+  "gemini_fallback_model",
+  "ai_glossary_section",
+  "ai_glossary",
+  "column_break_ai_glossary",
+  "translation_system_instructions",
+  "product_knowledge_section",
+  "product_knowledge",
+  "ai_instructions_section",
+  "cover_letter_system_instructions",
+  "proposals_system_instructions",
+  "column_break_50",
+  "cost_simulation_system_instructions"
  ],
  "fields": [
   {
@@ -103,9 +120,21 @@
    "options": "Email Template"
   },
   {
+   "fieldname": "sales_dossier_template",
+   "fieldtype": "Link",
+   "label": "Sales Dossier Email Template",
+   "options": "Email Template"
+  },
+  {
    "fieldname": "sinv_template",
    "fieldtype": "Link",
    "label": "SINV Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "payment_reminder_template",
+   "fieldtype": "Link",
+   "label": "Payment Reminder Email Template",
    "options": "Email Template"
   },
   {
@@ -214,11 +243,6 @@
    "label": "Pallet Pickup Comment"
   },
   {
-   "fieldname": "deepl_api_key",
-   "fieldtype": "Data",
-   "label": "DeepL API Key"
-  },
-  {
    "fieldname": "fiscal_representation_comment",
    "fieldtype": "Text",
    "label": "Fiscal Representation Comment"
@@ -228,10 +252,93 @@
    "fieldtype": "Link",
    "label": "QC Workstation",
    "options": "Workstation"
+  },
+  {
+   "fieldname": "ai_section",
+   "fieldtype": "Section Break",
+   "label": "AI"
+  },
+  {
+   "description": "Google Gemini API key, from Google AI Studio.",
+   "fieldname": "gemini_api_key",
+   "fieldtype": "Password",
+   "label": "Gemini API Key"
+  },
+  {
+   "fieldname": "column_break_ai",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Model ID as listed in Google AI Studio, e.g. gemini-2.5-flash",
+   "fieldname": "gemini_model",
+   "fieldtype": "Data",
+   "label": "Gemini Model"
+  },
+  {
+   "description": "Optional. Used when the main model stays unavailable (overloaded or out of quota), e.g. gemini-2.5-flash-lite",
+   "fieldname": "gemini_fallback_model",
+   "fieldtype": "Data",
+   "label": "Gemini Fallback Model"
+  },
+  {
+   "description": "Sent to the model with every request, before the content. The output format (JSON) is added automatically: do not describe it here.",
+   "fieldname": "ai_instructions_section",
+   "fieldtype": "Section Break",
+   "label": "AI System Instructions for Sales"
+  },
+  {
+   "fieldname": "cover_letter_system_instructions",
+   "fieldtype": "Long Text",
+   "label": "Cover Letter System Instructions"
+  },
+  {
+   "fieldname": "proposals_system_instructions",
+   "fieldtype": "Long Text",
+   "label": "Proposals System Instructions"
+  },
+  {
+   "fieldname": "cost_simulation_system_instructions",
+   "fieldtype": "Long Text",
+   "label": "Cost Simulation System Instructions"
+  },
+  {
+   "fieldname": "translation_system_instructions",
+   "fieldtype": "Long Text",
+   "label": "Translation System Instructions"
+  },
+  {
+   "description": "Appended to the system instructions of every AI feature (translations, cover letters...), so the model uses our terminology.",
+   "fieldname": "ai_glossary_section",
+   "fieldtype": "Section Break",
+   "label": "AI Glossary"
+  },
+  {
+   "fieldname": "ai_glossary",
+   "fieldtype": "Long Text",
+   "label": "Glossary"
+  },
+  {
+   "description": "Appended to the system instructions of the cover letter and the proposals, which write about the products (not to the translations), and given to agents by the tool get_product_knowledge.",
+   "fieldname": "product_knowledge_section",
+   "fieldtype": "Section Break",
+   "label": "AI Product Knowledge"
+  },
+  {
+   "fieldname": "product_knowledge",
+   "fieldtype": "Long Text",
+   "label": "Product Knowledge"
+  },
+  {
+   "fieldname": "column_break_ai_glossary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_50",
+   "fieldtype": "Column Break"
   }
  ],
  "issingle": 1,
- "modified": "2025-03-13 17:31:14.335527",
+ "modified": "2026-12-08 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "bNovate",
  "name": "bNovate Settings",
