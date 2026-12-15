@@ -288,24 +288,29 @@ def get_stock_levels(warehouse):
 
 @frappe.whitelist()
 def item_query(doctype, txt, searchfield, start, page_len, filters):
+
+    # Warning: keep `tabItem` in full, otherwise get_match_condition breaks.
     warehouse = filters.get("warehouse")
     return frappe.db.sql("""
-			SELECT
-				it.item_code,
-				CONCAT(ROUND(bin.actual_qty, 0), " ", bin.stock_uom, " in stock"),
-				if(length(it.item_name) > 40, concat(substr(it.item_name, 1, 40), "..."), it.item_name) as item_name,
-				if(length(it.description) > 40, concat(substr(it.description, 1, 40), "..."), it.description) as decription
-			FROM `tabBin` bin
-			JOIN `tabItem` it on it.item_code = bin.item_code
-			WHERE bin.warehouse = %(warehouse)s
-				AND bin.actual_qty > 0
-				AND (it.item_code LIKE  or it.item_name LIKE "%{txt}%")
-				{match_conditions}
-		""".format(match_conditions=get_match_cond(doctype)), 
-		{
-			'txt': "%{0}%".format(txt), 
-			'warehouse': warehouse
-		}
+            SELECT
+                `tabItem`.item_code,
+                CONCAT(ROUND(bin.actual_qty, 0), " ", bin.stock_uom, " in stock"),
+                if(length(`tabItem`.item_name) > 40, concat(substr(`tabItem`.item_name, 1, 40), "..."), `tabItem`.item_name) as item_name,
+                if(length(`tabItem`.description) > 40, concat(substr(`tabItem`.description, 1, 40), "..."), `tabItem`.description) as description
+            FROM `tabBin` bin
+            JOIN `tabItem` ON `tabItem`.item_code = bin.item_code
+            WHERE bin.warehouse = %(warehouse)s
+                AND bin.actual_qty > 0
+                AND (`tabItem`.item_code LIKE %(txt)s OR `tabItem`.item_name LIKE %(txt)s)
+                {match_conditions}
+            LIMIT %(start)s, %(page_len)s
+        """.format(match_conditions=get_match_cond(doctype)),
+        {
+            'txt': "%{0}%".format(txt),
+            'warehouse': warehouse,
+            'start': int(start),
+            'page_len': int(page_len),
+        }
     )
 
 

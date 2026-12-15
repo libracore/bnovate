@@ -5,6 +5,18 @@ from frappe import _
 def get_data():
     return [
         {
+            "label": _("Sales"),
+            "icon": "octicon octicon-briefcase",
+            "items": [
+                {
+                    "type": "doctype",
+                    "name": "Sales Dossier",
+                    "label": _("Sales Dossier"),
+                    "description": _("Cover page, cover letter and quotations for a customer")
+                }
+            ]
+        },
+        {
             "label": _("Order Tracking"),
             "icon": "octicon octicon-git-compare",
             "items": [
@@ -252,6 +264,12 @@ def get_data():
                     "name": "Item-wise Sales Register (bN)",
                     "label": _("Item-wise Sales Register (bN)"),
                     "doctype": "GL Entry",
+                    "is_query_report": True
+                }, {
+                    "type": "report",
+                    "name": "Revenue Analytics",
+                    "label": _("Revenue Analytics"),
+                    "doctype": "Sales Invoice",
                     "is_query_report": True
                 }, {
                     "type": "report",

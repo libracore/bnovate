@@ -268,9 +268,14 @@ bnovate.utils.run_report = async function (report_name, filters) {
   return resp.message;
 }
 
-// Fetch value from settings
+// Fetch value from settings. Only for the settings that are safe to show to every desk user (WHITELISTED_SETTINGS in doctype/bnovate_settings/bnovate_settings.py: the
+// settings doctype itself is only readable by System Managers). Add a key to that list to use it here.
 bnovate.utils.get_setting = async function (key) {
-  return frappe.db.get_single_value("bNovate Settings", key)
+  const resp = await frappe.call({
+    method: 'bnovate.bnovate.doctype.bnovate_settings.bnovate_settings.get_whitelisted_setting',
+    args: { key },
+  });
+  return resp.message;
 }
 
 // Fetch value from user settings
@@ -324,41 +329,83 @@ bnovate.utils.confirm_dialog = function (text) {
   });
 }
 
-// Email dialog that picks all emails from the doc
-bnovate.utils.email_dialog = function (frm, template_name) {
+// Email dialog with some extra config.
+// template_name: Email Template to render with the doc. Without it the dialog opens with options.subject and options.message or empty.
+// options (all optional):
+//   attachments: the files to attach, as {name, file_name, file_url, is_private}. Empty list for none. If not specified, all are ticked.
+//   attach_print: attach the print of the document (default true).
+//   recipients, cc: addresses, instead of the ones found in the doc. Comma separated string.
+//   print_format: name of the print format to attach (default: the one of the document).
+//   doc: passed to the composer and template instead of frm.doc.
+bnovate.utils.email_dialog = async function (frm, template_name, options = {}) {
+
+  // Can't hurt to check again.
   if (frm.is_dirty()) {
     frappe.msgprint('Please save document before emailing');
     return;
   }
 
-  // doc.email was set at refresh, fetching from Shipping address
-  var recipients = [frm.doc.email || '', frm.doc.email_id || '', frm.doc.contact_email || ''].filter(i => i).join(', ');
-  var cc = "";
+  var recipients = options.recipients !== undefined ? options.recipients :
+    [frm.doc.email || '', frm.doc.email_id || '', frm.doc.contact_email || ''].filter(i => i).join(', ');
+  var cc = options.cc || "";
 
-  var doc = Object.assign({}, frm.doc);
-  doc.carrier = frm.doc.carrier || "";
-  doc.tracking_no = frm.doc.tracking_no || "";
+  const attach_print = options.attach_print !== false;
+  const attachment_names = (options.attachments || []).map(f => f.name);
 
   // Render template on the server side:
-  let dlg = frappe.show_progress("Rendering email...", 33, 100, "Please wait.");
-  frappe.call({
+  let dlg = await frappe.show_progress("Rendering email...", 33, 100, "Please wait.");
+  const resp = await frappe.call({
     method: 'frappe.email.doctype.email_template.email_template.get_email_template',
     args: {
       template_name: template_name,
-      doc: doc,
+      doc: options.doc || frm.doc,
     },
-    callback: function (r) {
-      dlg.hide();
-      frm.composer = new frappe.views.CommunicationComposer({
-        doc: frm.doc,
-        subject: r.message.subject,
-        recipients: recipients,
-        cc: cc,
-        attach_document_print: 1,
-        message: r.message.message,
+  });
+  dlg.hide();
+
+  frm.composer = new frappe.views.CommunicationComposer({
+    doc: options.doc || frm.doc,
+    subject: resp.message.subject,
+    recipients: recipients,
+    cc: cc,
+    attach_document_print: attach_print ? 1 : 0,
+    message: resp.message.message,
+  });
+
+  // The composer ticks "attach print" by itself, whatever we ask for
+  if (!attach_print) {
+    frm.composer.dialog.set_value('attach_document_print', 0);
+  }
+
+  if (options.attachments) { // if specified, even if it's an empty list.
+    // By default all attachments are ticked.  If attachments is specified, only tick those - by monkey patching.
+    frm.composer.select_attachments = function () {
+      if (!this.dialog.display) return;
+      $(this.dialog.fields_dict.select_attachments.wrapper).find('[data-file-name]').each(function () {
+        $(this).prop('checked', attachment_names.includes($(this).attr('data-file-name')));
       });
-      setTimeout(() => frm.composer.select_attachments(), 1000);
-    },
+    };
+  }
+  frm.composer.select_attachments();
+
+  setTimeout(() => {
+    frm.composer.select_attachments();
+    if (options.print_format) {
+      frm.composer.dialog.set_value('select_print_format', options.print_format);
+    }
+  }, 1000);
+
+}
+
+// Add the envelope icon to the page of a document. Checks document is saved then calls custom_email_dialog(frm)
+bnovate.utils.add_email_icon = function (frm, custom_email_dialog) {
+  frm.page.add_action_icon(__("fa fa-envelope-o"), async () => {
+    if (frm.is_dirty()) {
+      frappe.msgprint(__('Please save the document before emailing'));
+      return;
+    }
+
+    return custom_email_dialog(frm);
   });
 }
 
@@ -400,7 +447,7 @@ bnovate.utils.set_item_discounts = async function (frm) {
     return;
   }
 
-  frm.doc.items.forEach(item => {
+  [...frm.doc.items, ...(frm.doc.optional_items || [])].forEach(item => {
     if (item.hide_price || item.discount_percentage == 100) {
       return;
     }
@@ -497,18 +544,6 @@ bnovate.utils.get_random_id = async function () {
   let resp = await frappe.call({
     method: 'bnovate.bnovate.utils.get_random_id',
     args: {
-    }
-  })
-  return resp.message;
-}
-
-bnovate.utils.deepl_translate = async function (texts, target_lang, source_lang = "en") {
-  let resp = await frappe.call({
-    method: 'bnovate.bnovate.utils.deepl_translate',
-    args: {
-      texts,
-      target_lang,
-      source_lang
     }
   })
   return resp.message;
