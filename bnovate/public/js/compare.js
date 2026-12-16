@@ -17,13 +17,15 @@ bnovate.compare.get_print_view = async function (doctype, name, print_format) {
     // Same language rules as the print preview
     let format_language = null;
     if (print_format !== 'Standard') {
-        const resp = await frappe.db.get_value('Print Format', print_format, 'default_print_language');
-        format_language = resp.message?.default_print_language;
+        // From the print formats loaded with the doctype: frappe.db.get_value needs read permission on Print Format
+        const pf = frappe.get_list('Print Format', { name: print_format })[0];
+        format_language = pf?.default_print_language;
     }
     const lang = format_language || doc.language || frappe.boot.lang;
 
-    const print_settings = await frappe.db.get_value('Print Settings', null, 'with_letterhead');
-    const with_letterhead = print_settings.message?.with_letterhead ?? 1;
+    // Loaded at startup, like the print preview does: frappe.db.get_value needs read permission on Print Settings
+    const print_settings = frappe.model.get_doc(':Print Settings', 'Print Settings');
+    const with_letterhead = cint(print_settings?.with_letterhead ?? 1);  // a string in the browser, so '0' would be true
 
     const r = await frappe.call({
         method: 'frappe.www.printview.get_html_and_style',

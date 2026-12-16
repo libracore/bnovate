@@ -17,7 +17,6 @@ import base64
 import hashlib
 import io
 import json
-import os
 from functools import lru_cache
 
 import frappe
@@ -221,28 +220,19 @@ def download_sales_dossier_pdf(name):
     frappe.local.response.type = "pdf"
 
 
-@lru_cache(maxsize=None)
-def _code_version():
-    """ Hash of the code and template that make the PDF: a change invalidates the PDFs made before. """
-    h = hashlib.sha1()
-    for path in (os.path.splitext(__file__)[0] + ".py", frappe.get_app_path("bnovate", "bnovate", "doctype", "sales_dossier", "bn_sales_dossier_cover.html")):
-        with open(path, "rb") as f:
-            h.update(f.read())
-    return h.hexdigest()
-
-
 def get_pdf_signature(doc):
     """ Fingerprint of everything the PDF of a Sales Dossier is made from: the dossier (which includes its cover letter, proposals and the tables of
-    quotations and appendices), the quotations, the appendix files, the two print formats and the code. When it is the same, the PDF would be the same.
+    quotations and appendices), the quotations, the appendix files and the two print formats. When it is the same, the PDF would be the same.
 
     Cheaper and more reliable than comparing PDFs: the bytes of two PDFs of the same content are never equal (they embed dates).
-    Not covered: changes to Items (image, descriptions) and to the letterhead, which do not change the quotations. Download makes a fresh PDF
+    Not covered: changes to the code and to the cover template (after deploying one, delete the attached PDF of the dossiers by hand, or change
+    them), and changes to Items (image, descriptions) and to the letterhead, which do not change the quotations. Download makes a fresh PDF
     for those cases.
     """
     quotations = [row.quotation for row in doc.proposals if row.quotation]
     urls = [row.file for row in doc.appendices if row.file]
     inputs = [
-        doc.name, doc.modified, doc.language or frappe.local.lang, _code_version(),
+        doc.name, doc.modified, doc.language or frappe.local.lang,
         frappe.get_all("Quotation", filters={"name": ["in", quotations]}, fields=["name", "modified"], order_by="name", as_list=True) if quotations else [],
         frappe.get_all("File", filters={"file_url": ["in", urls]}, fields=["file_url", "content_hash", "modified"], order_by="file_url", as_list=True) if urls else [],
         frappe.get_all("Print Format", filters={"name": ["in", [LETTER_PRINT_FORMAT, QUOTATION_PRINT_FORMAT]]}, fields=["name", "modified"], order_by="name", as_list=True),

@@ -15,7 +15,6 @@ Javascript helpers are in public/js/ai.js.
 
 import html
 import json
-import os
 import re
 import time
 from urllib.parse import quote
@@ -383,10 +382,7 @@ def generate_cover_letter(doc):
                 "items": [{"item_code": item.item_code, "item_name": item.item_name} for item in items],
             })
 
-    appendices = [
-        (row.get("title") or "").strip() or os.path.splitext(os.path.basename(row.get("file") or ""))[0]
-        for row in doc.get("appendices") or [] if row.get("file")
-    ]
+    appendices = [row.get("title") for row in doc.get("appendices") or [] if row.get("title")]
 
     payload = _compact(dict(
         elements,
