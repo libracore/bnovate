@@ -6,7 +6,6 @@ from __future__ import unicode_literals
 
 import html
 import json
-import os
 import re
 from contextlib import contextmanager
 
@@ -47,7 +46,6 @@ class SalesDossier(Document):
         for row in self.appendices:
             if not (row.file or "").lower().endswith(".pdf"):
                 frappe.throw(_("Row {0}: the appendix must be a PDF file.").format(row.idx))
-            row.title = (row.title or os.path.splitext(os.path.basename(row.file))[0]).strip()
 
     def validate_quotations(self):
         listed = set()
