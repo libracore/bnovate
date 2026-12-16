@@ -16,7 +16,7 @@ frappe.query_reports["Revenue Analytics"] = {
 			"fieldname": "to_date",
 			"label": __("To Date"),
 			"fieldtype": "Date",
-			"default": new Date(new Date().getFullYear(), 11, 31), // Last day of calendar year.
+			"default": new Date(new Date().getFullYear(), 11, 30), // Last day of calendar year.
 			"reqd": 1
 		},
 		{
