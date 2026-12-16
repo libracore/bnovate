@@ -18,7 +18,9 @@ frappe.ui.form.on("Sales Invoice", {
     },
     refresh(frm) {
         // Emails go to the billing address
-        bnovate.utils.add_email_icon(frm, custom_email_dialog);
+        if (frm.doc.docstatus === 1) {
+            bnovate.utils.add_email_icon(frm, custom_email_dialog);
+        };
 
         setTimeout(() => {
             frm.remove_custom_button("Subscription", "Create")

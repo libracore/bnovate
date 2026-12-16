@@ -46,7 +46,10 @@ frappe.ui.form.on("Delivery Note", {
     },
 
     refresh(frm) {
-        bnovate.utils.add_email_icon(frm, custom_mail_dialog);
+
+        if (frm.doc.docstatus === 1) {
+            bnovate.utils.add_email_icon(frm, custom_mail_dialog);
+        }
 
         // const pdf_url = bnovate.utils.get_pdf_url(frm.doc.doctype, frm.doc.name, "Commercial Invoice CHF", frm.doc.language);
         // frm.add_custom_button(`<a href="${pdf_url}" download="${frm.doc.name}_invoice_CHF.pdf"><i class="fa fa-download"></i> Details</a> `, () => {
